@@ -97,8 +97,13 @@ function when(ms) {
         " " + d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
-const ICON_PATH =
-  "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z";
+// Tabler's layout-grid, the set Buzz's own icons come from.
+const ICON_PATHS = [
+  "M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4",
+  "M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4",
+  "M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4",
+  "M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4",
+];
 
 export function apply(ctx) {
   const React = ctx.react;
@@ -106,9 +111,11 @@ export function apply(ctx) {
   const conv = ctx.conversation;
 
   function GridIcon({ size = 16 }) {
-    return h("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none",
-      stroke: "currentColor", strokeWidth: 1.8, strokeLinejoin: "round", "aria-hidden": "true" },
-      h("path", { d: ICON_PATH }));
+    const rem = `${size / 16}rem`;
+    return h("svg", { width: rem, height: rem, viewBox: "0 0 24 24", fill: "none",
+      stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round",
+      "aria-hidden": "true", focusable: "false" },
+      ICON_PATHS.map((d) => h("path", { key: d, d })));
   }
 
   function useRelay() {
@@ -128,23 +135,23 @@ export function apply(ctx) {
     return React.useSyncExternalStore(subscribe, read);
   }
 
+  // The host's toolbar IconButton markup (size "toolbar"), so the button gets
+  // the same box, padding, colors and states as Terminal and the actions menu.
   function Launcher({ context, pressed, toggle }) {
-    const [hover, setHover] = React.useState(false);
     return h("button", {
       type: "button",
+      "data-buzz-ui": "",
+      className: "buzz-button",
+      "data-variant": "ghost",
+      "data-size": "sm",
+      "data-icon-variant": "ghost",
+      "data-icon-size": "toolbar",
+      "data-icon-shape": "control",
       "aria-label": "Artifacts",
       title: "Artifacts",
       "aria-expanded": pressed,
-      onMouseEnter: () => setHover(true),
-      onMouseLeave: () => setHover(false),
       onClick: (e) => { e.currentTarget.focus(); toggle(context.channelId); },
-      style: {
-        display: "inline-flex", alignItems: "center", justifyContent: "center",
-        width: 28, height: 28, padding: 0, border: "none", borderRadius: 6, cursor: "pointer",
-        color: pressed ? "var(--text-primary)" : "var(--text-secondary)",
-        background: pressed ? "var(--affordance-selected)" : hover ? "var(--affordance-subtle-hover)" : "transparent",
-      },
-    }, h(GridIcon));
+    }, h("span", { className: "buzz-button-label" }, h(GridIcon, { size: 16 })));
   }
 
   function Chip({ active, label, count, onClick }) {
